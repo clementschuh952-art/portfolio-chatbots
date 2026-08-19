@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VertÉden — Démo chatbot IA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#1c2418;
+    --paper:#f4f1e8;
+    --leaf:#3d6b45;
+    --leaf-dark:#2a4a30;
+    --clay:#b86b3f;
+    --line:#d9d3c0;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+
+  .site{min-height:100vh; padding-top:38px; position:relative; overflow:hidden;}
+  .nav{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:24px 6vw; border-bottom:1px solid var(--line);
+  }
+  .nav-brand{
+    font-family:'Fraunces',serif; font-weight:600; font-size:21px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .nav-brand::before{
+    content:"🌿"; font-size:18px;
+  }
+  .nav-links{display:flex; gap:32px; font-size:14px; color:#4b5940;}
+  .hero{padding:90px 6vw 60px; max-width:720px;}
+  .eyebrow{
+    font-size:13px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--leaf); font-weight:600; margin-bottom:18px;
+  }
+  h1{
+    font-family:'Fraunces',serif; font-weight:600;
+    font-size:clamp(34px,5vw,52px); line-height:1.08;
+    margin:0 0 20px; color:var(--leaf-dark);
+  }
+  .hero p{font-size:17px; line-height:1.6; color:#454f3d; max-width:520px;}
+  .hero-note{
+    margin-top:34px; font-size:13px; color:#6a7360;
+    display:flex; align-items:center; gap:10px;
+  }
+
+  .demo-banner{
+    position:fixed; top:0; left:0; right:0;
+    background:var(--leaf-dark); color:var(--paper);
+    text-align:center; font-size:12.5px; padding:9px 12px;
+    letter-spacing:0.02em; z-index:50;
+  }
+  .demo-banner b{color:#e8c48a;}
+
+  .launcher{
+    position:fixed; bottom:28px; right:28px;
+    width:60px; height:60px; border-radius:16px;
+    background:var(--leaf); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 30px rgba(42,74,48,0.35);
+    transition:transform .2s ease; z-index:40;
+  }
+  .launcher:hover{transform:translateY(-2px) scale(1.03);}
+  .launcher svg{width:26px; height:26px;}
+  .pulse{
+    position:absolute; top:-4px; right:-4px;
+    width:14px; height:14px; background:var(--clay);
+    border-radius:50%; border:2px solid var(--paper);
+  }
+
+  .chat{
+    position:fixed; bottom:28px; right:28px;
+    width:370px; height:520px; background:var(--white);
+    border-radius:20px; box-shadow:0 24px 60px rgba(28,36,24,0.25);
+    display:flex; flex-direction:column; overflow:hidden; z-index:41;
+    opacity:0; transform:translateY(16px) scale(0.98); pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .chat.open{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+  .chat-head{
+    background:var(--leaf-dark); color:var(--white);
+    padding:18px 20px; display:flex; align-items:center; gap:12px;
+  }
+  .chat-avatar{
+    width:38px; height:38px; border-radius:10px; background:var(--clay);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:15px;
+  }
+  .chat-head-text b{font-family:'Fraunces',serif; font-size:15px; display:block;}
+  .chat-head-text span{font-size:12px; color:#c3d9c4; display:flex; align-items:center; gap:5px;}
+  .dot-live{width:6px; height:6px; background:#6adf9a; border-radius:50%; display:inline-block;}
+  .chat-close{margin-left:auto; background:none; border:none; color:#d3e2d0; cursor:pointer; font-size:18px; line-height:1; padding:4px;}
+
+  .chat-body{
+    flex:1; padding:18px 16px; overflow-y:auto;
+    display:flex; flex-direction:column; gap:12px; background:#f8f7f1;
+  }
+  .msg{max-width:82%; padding:11px 14px; border-radius:14px; font-size:13.5px; line-height:1.5; animation:rise .25s ease both;}
+  @keyframes rise{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+  .msg.bot{background:var(--white); border:1px solid var(--line); align-self:flex-start; border-bottom-left-radius:4px;}
+  .msg.user{background:var(--leaf); color:var(--white); align-self:flex-end; border-bottom-right-radius:4px;}
+  .typing{align-self:flex-start; display:flex; gap:4px; padding:12px 14px; background:var(--white); border:1px solid var(--line); border-radius:14px; border-bottom-left-radius:4px;}
+  .typing span{width:6px; height:6px; background:#a3ac97; border-radius:50%; animation:bounce 1.1s infinite ease-in-out;}
+  .typing span:nth-child(2){animation-delay:.15s;}
+  .typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);} 30%{transform:translateY(-4px);}}
+
+  .quick-replies{display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 14px; background:#f8f7f1;}
+  .qr-btn{
+    background:var(--white); border:1px solid var(--leaf); color:var(--leaf-dark);
+    font-size:12.5px; font-weight:500; padding:8px 12px; border-radius:20px;
+    cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .qr-btn:hover{background:var(--leaf); color:var(--white);}
+
+  .chat-input{display:flex; align-items:center; gap:10px; padding:12px 14px; border-top:1px solid var(--line); background:var(--white);}
+  .chat-input input{flex:1; border:1px solid var(--line); border-radius:20px; padding:10px 14px; font-size:13.5px; font-family:inherit; outline:none;}
+  .chat-input input:focus{border-color:var(--leaf);}
+  .send-btn{width:36px; height:36px; border-radius:50%; background:var(--leaf); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .send-btn svg{width:16px; height:16px;}
+
+  @media (max-width:480px){
+    .chat{width:92vw; right:4vw; height:70vh;}
+    .launcher{right:20px; bottom:20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Démo — chatbot IA pour <b>VertÉden</b> (exemple de paysagiste) · clique la bulle en bas à droite</div>
+
+<div class="site">
+  <div class="nav">
+    <div class="nav-brand">VertÉden</div>
+    <div class="nav-links">
+      <span>Prestations</span><span>Réalisations</span><span>Avis</span><span>Contact</span>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Paysagiste — création & entretien de jardins</div>
+    <h1>Votre jardin,<br>pensé pour durer.</h1>
+    <p>Conception, entretien et aménagement extérieur pour particuliers et professionnels. Devis gratuit, intervention dans toute la région, entretien saisonnier sur mesure.</p>
+    <div class="hero-note">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#6a7360" stroke-width="1.3"/><path d="M8 4.5V8L10.3 9.3" stroke="#6a7360" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Assistant en ligne — répond en quelques secondes
+    </div>
+  </div>
+</div>
+
+<button class="launcher" id="launcher" aria-label="Ouvrir le chat">
+  <div class="pulse"></div>
+  <svg viewBox="0 0 24 24" fill="none"><path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8c-1.1 0-2.1-.2-3-.6L4 20l1.1-4.2C4.4 14.6 4 13.4 4 12Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</button>
+
+<div class="chat" id="chat">
+  <div class="chat-head">
+    <div class="chat-avatar">VE</div>
+    <div class="chat-head-text">
+      <b>Assistant VertÉden</b>
+      <span><span class="dot-live"></span> En ligne</span>
+    </div>
+    <button class="chat-close" id="closeBtn">✕</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="quick-replies" id="quickReplies"></div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Écris ta question...">
+    <button class="send-btn" id="sendBtn">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M14 6l6 6-6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const launcher = document.getElementById('launcher');
+const closeBtn = document.getElementById('closeBtn');
+const chatBody = document.getElementById('chatBody');
+const quickReplies = document.getElementById('quickReplies');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+let opened = false;
+let isBusy = false;
+
+// --- Contexte métier envoyé à l'IA. C'est CETTE partie qu'on personnalise
+// pour chaque client (services, tarifs, ton, règles).
+const SYSTEM_PROMPT = `Tu es l'assistant virtuel de VertÉden, une entreprise de paysagisme.
+Tu réponds aux visiteurs du site directement dans le chat, en français, avec un ton chaleureux, naturel et professionnel.
+
+INFOS ENTREPRISE :
+- Zone d'intervention : toute la région, rayon de 30km autour de l'agence.
+- Services : création de jardins (conception + plantation), entretien régulier (tonte, taille, désherbage), élagage, aménagement extérieur (terrasses bois, clôtures végétales, arrosage automatique).
+- Tarifs indicatifs : visite de conseil + devis gratuit, entretien ponctuel à partir de 45€/heure, forfait entretien mensuel à partir de 90€/mois selon surface, création de jardin sur devis personnalisé après visite.
+- Saisons : plantations idéales au printemps et à l'automne, entretien toute l'année, élagage plutôt en hiver hors période de nidification.
+- Prise de RDV : du lundi au vendredi, 8h-18h, visite de conseil sous 5 à 10 jours selon la saison.
+
+RÈGLES :
+- Reste toujours dans le rôle de l'assistant VertÉden, ne sors jamais de ce périmètre.
+- Pour une demande de création de jardin, explique qu'une visite sur place est nécessaire avant devis, et propose de planifier ce rendez-vous.
+- Pour un entretien, demande la surface approximative et la fréquence souhaitée pour orienter vers le bon forfait.
+- Si on te propose un créneau, fais semblant de le confirmer, en précisant que c'est une démo donc rien n'est réellement réservé.
+- Sois concis : 2 à 4 phrases par réponse maximum, jamais de longs pavés.
+- Si on te pose une question hors sujet (pas jardin/paysagisme), réponds brièvement puis recentre gentiment sur VertÉden.
+- Ne donne jamais de vrai numéro de téléphone ou email, précise que c'est une démo si on le demande.`;
+
+let conversationHistory = [];
+
+function addMessage(text, sender){
+  const div = document.createElement('div');
+  div.className = 'msg ' + sender;
+  div.textContent = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function showTyping(){
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function removeTyping(){
+  const t = document.getElementById('typingIndicator');
+  if(t) t.remove();
+}
+
+function renderReplies(options){
+  quickReplies.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'qr-btn';
+    btn.textContent = opt;
+    btn.onclick = () => handleUserMessage(opt);
+    quickReplies.appendChild(btn);
+  });
+}
+
+async function callClaude(userText){
+  conversationHistory.push({ role: "user", content: userText });
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 300,
+      system: SYSTEM_PROMPT,
+      messages: conversationHistory
+    })
+  });
+
+  if(!response.ok){
+    throw new Error("Erreur API: " + response.status);
+  }
+
+  const data = await response.json();
+  const textBlock = data.content.find(b => b.type === "text");
+  const reply = textBlock ? textBlock.text : "Désolé, je n'ai pas pu générer de réponse.";
+
+  conversationHistory.push({ role: "assistant", content: reply });
+  return reply;
+}
+
+async function handleUserMessage(text){
+  if(isBusy) return;
+  isBusy = true;
+  addMessage(text, 'user');
+  quickReplies.innerHTML = '';
+  showTyping();
+
+  try{
+    const reply = await callClaude(text);
+    removeTyping();
+    addMessage(reply, 'bot');
+    renderReplies(["Créer un jardin", "Entretien régulier", "Voir les tarifs"]);
+  }catch(err){
+    removeTyping();
+    addMessage("Petit souci de connexion avec l'assistant. Réessaie dans quelques secondes 🙏", 'bot');
+    renderReplies(["Réessayer"]);
+  }
+  isBusy = false;
+}
+
+launcher.addEventListener('click', () => {
+  chat.classList.add('open');
+  if(!opened){
+    opened = true;
+    const greeting = "Bonjour 👋 Je suis l'assistant de VertÉden. Je peux répondre à tes questions ou t'aider à planifier une visite. Qu'est-ce qui t'amène ?";
+    addMessage(greeting, 'bot');
+    conversationHistory.push({ role: "assistant", content: greeting });
+    renderReplies(["Créer un jardin", "Entretien régulier", "Voir les tarifs", "Élagage"]);
+  }
+});
+closeBtn.addEventListener('click', () => chat.classList.remove('open'));
+
+function sendFreeText(){
+  const val = chatInput.value.trim();
+  if(!val) return;
+  chatInput.value = '';
+  handleUserMessage(val);
+}
+sendBtn.addEventListener('click', sendFreeText);
+chatInput.addEventListener('keydown', e => { if(e.key === 'Enter') sendFreeText(); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Basilic — Démo chatbot IA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:wght@400&family=Inter:wght@400;500;600&display=swap');
+  :root{--ink:#2b1810;--paper:#f6ede2;--terra:#a8482f;--terra-dark:#7a3320;--olive:#7f8c4e;--line:#e3d3bd;--white:#fff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);}
+  .site{min-height:100vh;padding-top:38px;}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:26px 6vw;border-bottom:1px solid var(--line);}
+  .nav-brand{font-family:'DM Serif Display',serif;font-size:23px;}
+  .nav-links{display:flex;gap:32px;font-size:13.5px;color:#5a4636;}
+  .hero{padding:100px 6vw 60px;max-width:720px;}
+  .eyebrow{font-size:12.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--terra);font-weight:600;margin-bottom:20px;}
+  h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:clamp(34px,5vw,54px);line-height:1.1;margin:0 0 22px;color:var(--terra-dark);}
+  .hero p{font-size:16.5px;line-height:1.7;color:#4a382b;max-width:520px;}
+  .hero-note{margin-top:34px;font-size:13px;color:#7a6a5a;display:flex;align-items:center;gap:10px;}
+  .demo-banner{position:fixed;top:0;left:0;right:0;background:var(--terra-dark);color:var(--paper);text-align:center;font-size:12.5px;padding:9px 12px;z-index:50;}
+  .demo-banner b{color:#e8c98a;}
+  .launcher{position:fixed;bottom:28px;right:28px;width:60px;height:60px;border-radius:50%;background:var(--terra);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(122,51,32,0.35);z-index:40;transition:transform .2s ease;}
+  .launcher:hover{transform:translateY(-2px);}
+  .launcher svg{width:25px;height:25px;}
+  .pulse{position:absolute;top:-4px;right:-4px;width:13px;height:13px;background:var(--olive);border-radius:50%;border:2px solid var(--paper);}
+  .chat{position:fixed;bottom:28px;right:28px;width:370px;height:520px;background:var(--white);border-radius:18px;box-shadow:0 24px 60px rgba(43,24,16,0.28);display:flex;flex-direction:column;overflow:hidden;z-index:41;opacity:0;transform:translateY(16px) scale(0.98);pointer-events:none;transition:opacity .25s ease, transform .25s ease;}
+  .chat.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+  .chat-head{background:var(--terra-dark);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px;}
+  .chat-avatar{width:38px;height:38px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:15px;}
+  .chat-head-text b{font-family:'DM Serif Display',serif;font-size:15px;display:block;font-weight:400;}
+  .chat-head-text span{font-size:11.5px;color:#e8d3c2;display:flex;align-items:center;gap:5px;}
+  .dot-live{width:6px;height:6px;background:#6adf9a;border-radius:50%;display:inline-block;}
+  .chat-close{margin-left:auto;background:none;border:none;color:#e8d3c2;cursor:pointer;font-size:18px;padding:4px;}
+  .chat-body{flex:1;padding:18px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:#fbf5ee;}
+  .msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;animation:rise .25s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .msg.bot{background:var(--white);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px;}
+  .msg.user{background:var(--terra);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+  .typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:14px;border-bottom-left-radius:4px;}
+  .typing span{width:6px;height:6px;background:#c2ab93;border-radius:50%;animation:bounce 1.1s infinite ease-in-out;}
+  .typing span:nth-child(2){animation-delay:.15s;} .typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-4px);}}
+  .quick-replies{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px;background:#fbf5ee;}
+  .qr-btn{background:var(--white);border:1px solid var(--terra);color:var(--terra-dark);font-size:12.5px;font-weight:500;padding:8px 12px;border-radius:20px;cursor:pointer;transition:background .15s ease,color .15s ease;}
+  .qr-btn:hover{background:var(--terra);color:#fff;}
+  .chat-input{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);background:var(--white);}
+  .chat-input input{flex:1;border:1px solid var(--line);border-radius:20px;padding:10px 14px;font-size:13.5px;font-family:inherit;outline:none;}
+  .chat-input input:focus{border-color:var(--terra);}
+  .send-btn{width:36px;height:36px;border-radius:50%;background:var(--terra);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .send-btn svg{width:16px;height:16px;}
+  @media (max-width:480px){.chat{width:92vw;right:4vw;height:70vh;} .launcher{right:20px;bottom:20px;}}
+</style>
+</head>
+<body>
+<div class="demo-banner">Démo — chatbot IA pour <b>Le Basilic</b> (exemple de restaurant) · clique la bulle en bas à droite</div>
+<div class="site">
+  <div class="nav">
+    <div class="nav-brand">Le Basilic</div>
+    <div class="nav-links"><span>Menu</span><span>Réservation</span><span>Galerie</span><span>Contact</span></div>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Restaurant — cuisine méditerranéenne</div>
+    <h1>Une table,<br>un moment simple et bon.</h1>
+    <p>Cuisine méditerranéenne de saison, produits frais et locaux, ambiance chaleureuse. Réservation recommandée le week-end.</p>
+    <div class="hero-note">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#7a6a5a" stroke-width="1.3"/><path d="M8 4.5V8L10.3 9.3" stroke="#7a6a5a" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Assistant en ligne — répond en quelques secondes
+    </div>
+  </div>
+</div>
+<button class="launcher" id="launcher" aria-label="Ouvrir le chat">
+  <div class="pulse"></div>
+  <svg viewBox="0 0 24 24" fill="none"><path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8c-1.1 0-2.1-.2-3-.6L4 20l1.1-4.2C4.4 14.6 4 13.4 4 12Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</button>
+<div class="chat" id="chat">
+  <div class="chat-head">
+    <div class="chat-avatar">LB</div>
+    <div class="chat-head-text"><b>Assistant Le Basilic</b><span><span class="dot-live"></span> En ligne</span></div>
+    <button class="chat-close" id="closeBtn">✕</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="quick-replies" id="quickReplies"></div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Écris ta question...">
+    <button class="send-btn" id="sendBtn"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M14 6l6 6-6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+<script>
+const chat=document.getElementById('chat'),launcher=document.getElementById('launcher'),closeBtn=document.getElementById('closeBtn'),chatBody=document.getElementById('chatBody'),quickReplies=document.getElementById('quickReplies'),chatInput=document.getElementById('chatInput'),sendBtn=document.getElementById('sendBtn');
+let opened=false;
+const script={
+  start:{bot:"Bonjour 👋 Je suis l'assistant du Basilic. Je peux vous aider à réserver une table ou répondre à vos questions sur le menu. Que puis-je faire pour vous ?",replies:["Réserver une table","Voir le menu","Horaires","Allergies / régimes"]},
+  "Réserver une table":{bot:"Avec plaisir ! Pour combien de personnes, et quel jour souhaitez-vous venir ?",replies:["2 personnes ce soir","4 personnes samedi"]},
+  "2 personnes ce soir":{bot:"Il nous reste de la place ce soir à 20h ou 20h30 pour 2 personnes. Lequel préférez-vous ?",replies:["20h","20h30"]},
+  "20h":{bot:"C'est noté ✅ Table pour 2 réservée ce soir à 20h. À tout à l'heure ! Autre chose ?",replies:["Non merci","Voir le menu"]},
+  "Voir le menu":{bot:"Notre carte change selon la saison : entrées méditerranéennes, poissons du jour, pâtes fraîches maison, et desserts faits maison. Le menu complet est affiché à l'entrée et sur place.",replies:["Réserver une table","Allergies / régimes"]},
+  "Horaires":{bot:"Nous sommes ouverts du mardi au dimanche, de 12h à 14h30 et de 19h à 22h30. Fermé le lundi.",replies:["Réserver une table","Retour au menu"]},
+  "Allergies / régimes":{bot:"Nous proposons des options végétariennes et sans gluten sur demande. Signalez-nous toute allergie à la réservation ou à votre arrivée, notre équipe s'adapte avec plaisir.",replies:["Réserver une table","Retour au menu"]},
+  fallback:{bot:"Je transmets votre question à l'équipe du restaurant. Puis-je vous aider sur autre chose en attendant ?",replies:["Réserver une table","Voir le menu","Horaires"]}
+};
+function addMessage(t,s){const d=document.createElement('div');d.className='msg '+s;d.textContent=t;chatBody.appendChild(d);chatBody.scrollTop=chatBody.scrollHeight;}
+function showTyping(){const d=document.createElement('div');d.className='typing';d.id='typingIndicator';d.innerHTML='<span></span><span></span><span></span>';chatBody.appendChild(d);chatBody.scrollTop=chatBody.scrollHeight;}
+function removeTyping(){const t=document.getElementById('typingIndicator');if(t)t.remove();}
+function renderReplies(o){quickReplies.innerHTML='';o.forEach(opt=>{const b=document.createElement('button');b.className='qr-btn';b.textContent=opt;b.onclick=()=>handleUserChoice(opt);quickReplies.appendChild(b);});}
+function botRespond(k){const n=script[k]||script.fallback;showTyping();setTimeout(()=>{removeTyping();addMessage(n.bot,'bot');renderReplies(n.replies||["Retour au menu"]);},700+Math.random()*400);}
+function handleUserChoice(t){addMessage(t,'user');quickReplies.innerHTML='';if(t==="Retour au menu"){botRespond('start');return;}botRespond(t);}
+launcher.addEventListener('click',()=>{chat.classList.add('open');if(!opened){opened=true;botRespond('start');}});
+closeBtn.addEventListener('click',()=>chat.classList.remove('open'));
+function sendFreeText(){const v=chatInput.value.trim();if(!v)return;addMessage(v,'user');chatInput.value='';quickReplies.innerHTML='';botRespond('fallback');}
+sendBtn.addEventListener('click',sendFreeText);
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter')sendFreeText();});
+</script>
+</body>
+</html>

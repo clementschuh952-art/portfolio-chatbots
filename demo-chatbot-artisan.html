@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlombiPro — Démo chatbot IA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#10201c;
+    --paper:#eef2ee;
+    --pipe:#1f6f5c;
+    --pipe-dark:#154e40;
+    --copper:#c9784a;
+    --line:#c7d0c9;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+
+  /* ---------- Mock website behind the widget ---------- */
+  .site{
+    min-height:100vh;
+    padding:0 0 120px 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:24px 6vw;
+    border-bottom:1px solid var(--line);
+  }
+  .nav-brand{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:-0.02em;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .nav-brand::before{
+    content:"";
+    width:12px;height:12px;
+    background:var(--copper);
+    border-radius:2px;
+    display:inline-block;
+  }
+  .nav-links{
+    display:flex;
+    gap:32px;
+    font-size:14px;
+    color:#4b5952;
+  }
+  .hero{
+    padding:90px 6vw 60px;
+    max-width:720px;
+  }
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--pipe);
+    font-weight:600;
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(34px,5vw,54px);
+    line-height:1.05;
+    letter-spacing:-0.02em;
+    margin:0 0 20px;
+  }
+  .hero p{
+    font-size:17px;
+    line-height:1.6;
+    color:#3f4a44;
+    max-width:520px;
+  }
+  .hero-note{
+    margin-top:34px;
+    font-size:13px;
+    color:#6a7570;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .hero-note svg{flex-shrink:0;}
+
+  /* ---------- Demo banner ---------- */
+  .demo-banner{
+    position:fixed;
+    top:0;left:0;right:0;
+    background:var(--ink);
+    color:var(--paper);
+    text-align:center;
+    font-size:12.5px;
+    padding:9px 12px;
+    letter-spacing:0.02em;
+    z-index:50;
+  }
+  .demo-banner b{color:var(--copper);}
+  .site{padding-top:38px;}
+
+  /* ---------- Chat launcher ---------- */
+  .launcher{
+    position:fixed;
+    bottom:28px;right:28px;
+    width:60px;height:60px;
+    border-radius:16px;
+    background:var(--pipe);
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 10px 30px rgba(21,78,64,0.35);
+    transition:transform .2s ease;
+    z-index:40;
+  }
+  .launcher:hover{transform:translateY(-2px) scale(1.03);}
+  .launcher svg{width:26px;height:26px;}
+  .pulse{
+    position:absolute;
+    top:-4px;right:-4px;
+    width:14px;height:14px;
+    background:var(--copper);
+    border-radius:50%;
+    border:2px solid var(--paper);
+  }
+
+  /* ---------- Chat window ---------- */
+  .chat{
+    position:fixed;
+    bottom:28px;right:28px;
+    width:370px;
+    height:520px;
+    background:var(--white);
+    border-radius:20px;
+    box-shadow:0 24px 60px rgba(16,32,28,0.25);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    z-index:41;
+    opacity:0;
+    transform:translateY(16px) scale(0.98);
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .chat.open{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    pointer-events:auto;
+  }
+  .chat-head{
+    background:var(--pipe-dark);
+    color:var(--white);
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .chat-avatar{
+    width:38px;height:38px;
+    border-radius:10px;
+    background:var(--copper);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:15px;
+  }
+  .chat-head-text b{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    display:block;
+  }
+  .chat-head-text span{
+    font-size:12px;
+    color:#bcd6cd;
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .dot-live{
+    width:6px;height:6px;
+    background:#6adf9a;
+    border-radius:50%;
+    display:inline-block;
+  }
+  .chat-close{
+    margin-left:auto;
+    background:none;border:none;
+    color:#cfe4dc;
+    cursor:pointer;
+    font-size:18px;
+    line-height:1;
+    padding:4px;
+  }
+
+  .chat-body{
+    flex:1;
+    padding:18px 16px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    background:#f7f9f7;
+  }
+  .msg{
+    max-width:82%;
+    padding:11px 14px;
+    border-radius:14px;
+    font-size:13.5px;
+    line-height:1.5;
+    animation:rise .25s ease both;
+  }
+  @keyframes rise{
+    from{opacity:0; transform:translateY(6px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .msg.bot{
+    background:var(--white);
+    border:1px solid var(--line);
+    align-self:flex-start;
+    border-bottom-left-radius:4px;
+  }
+  .msg.user{
+    background:var(--pipe);
+    color:var(--white);
+    align-self:flex-end;
+    border-bottom-right-radius:4px;
+  }
+  .typing{
+    align-self:flex-start;
+    display:flex;
+    gap:4px;
+    padding:12px 14px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    border-bottom-left-radius:4px;
+  }
+  .typing span{
+    width:6px;height:6px;
+    background:#9fada5;
+    border-radius:50%;
+    animation:bounce 1.1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:.15s;}
+  .typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{
+    0%,60%,100%{transform:translateY(0);}
+    30%{transform:translateY(-4px);}
+  }
+
+  .quick-replies{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:0 16px 14px;
+    background:#f7f9f7;
+  }
+  .qr-btn{
+    background:var(--white);
+    border:1px solid var(--pipe);
+    color:var(--pipe-dark);
+    font-size:12.5px;
+    font-weight:500;
+    padding:8px 12px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .qr-btn:hover{background:var(--pipe); color:var(--white);}
+
+  .chat-input{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 14px;
+    border-top:1px solid var(--line);
+    background:var(--white);
+  }
+  .chat-input input{
+    flex:1;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:10px 14px;
+    font-size:13.5px;
+    font-family:inherit;
+    outline:none;
+  }
+  .chat-input input:focus{border-color:var(--pipe);}
+  .send-btn{
+    width:36px;height:36px;
+    border-radius:50%;
+    background:var(--pipe);
+    border:none;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .send-btn svg{width:16px;height:16px;}
+
+  @media (max-width:480px){
+    .chat{width:92vw; right:4vw; height:70vh;}
+    .launcher{right:20px; bottom:20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Démo — chatbot IA pour <b>PlombiPro</b> (exemple d'artisan) · clique la bulle en bas à droite</div>
+
+<div class="site">
+  <div class="nav">
+    <div class="nav-brand">PlombiPro</div>
+    <div class="nav-links">
+      <span>Services</span><span>Zone d'intervention</span><span>Avis</span><span>Contact</span>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Plombier — dépannage 7j/7</div>
+    <h1>Une fuite ?<br>On est là en moins d'une heure.</h1>
+    <p>Dépannage, installation et entretien pour particuliers et professionnels. Devis gratuit, intervention rapide, garantie sur toutes nos réparations.</p>
+    <div class="hero-note">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#6a7570" stroke-width="1.3"/><path d="M8 4.5V8L10.3 9.3" stroke="#6a7570" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Assistant en ligne — répond en quelques secondes
+    </div>
+  </div>
+</div>
+
+<button class="launcher" id="launcher" aria-label="Ouvrir le chat">
+  <div class="pulse"></div>
+  <svg viewBox="0 0 24 24" fill="none"><path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8c-1.1 0-2.1-.2-3-.6L4 20l1.1-4.2C4.4 14.6 4 13.4 4 12Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</button>
+
+<div class="chat" id="chat">
+  <div class="chat-head">
+    <div class="chat-avatar">PP</div>
+    <div class="chat-head-text">
+      <b>Assistant PlombiPro</b>
+      <span><span class="dot-live"></span> En ligne</span>
+    </div>
+    <button class="chat-close" id="closeBtn">✕</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="quick-replies" id="quickReplies"></div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Écris ta question...">
+    <button class="send-btn" id="sendBtn">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M14 6l6 6-6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const launcher = document.getElementById('launcher');
+const closeBtn = document.getElementById('closeBtn');
+const chatBody = document.getElementById('chatBody');
+const quickReplies = document.getElementById('quickReplies');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+let opened = false;
+let isBusy = false;
+
+// --- Contexte métier envoyé à l'IA. En vrai déploiement chez un client,
+// c'est CETTE partie qu'on personnalise (services, tarifs, ton, règles).
+const SYSTEM_PROMPT = `Tu es l'assistant virtuel de PlombiPro, une entreprise de plomberie à Lyon.
+Tu réponds aux visiteurs du site directement dans le chat, en français, avec un ton chaleureux, clair et professionnel.
+
+INFOS ENTREPRISE :
+- Zone d'intervention : Lyon et métropole (Villeurbanne, Vénissieux, Caluire, Écully...) dans un rayon de 20km.
+- Urgences (fuite, dégât des eaux) : intervention sous 1h, disponible 7j/7.
+- Tarifs : déplacement + diagnostic 39€ (offert si travaux réalisés), taux horaire 65€, devis toujours gratuit avant travaux.
+- Services : dépannage, installation (sanitaires, chauffe-eau, robinetterie), entretien annuel, débouchage.
+- Horaires de prise de RDV classique : du lundi au samedi, 8h-19h.
+
+RÈGLES :
+- Reste toujours dans le rôle de l'assistant PlombiPro, ne sors jamais de ce périmètre.
+- Pour une urgence, rassure la personne et demande sa localisation pour évaluer le délai.
+- Pour une prise de RDV, demande le type d'intervention puis propose un créneau plausible (ex: "demain 14h" ou "jeudi matin"), et fais semblant de le confirmer une fois que la personne choisit — précise que c'est une démo donc rien n'est réellement réservé.
+- Sois concis : 2 à 4 phrases par réponse maximum, jamais de longs pavés.
+- Si on te pose une question hors sujet (pas plomberie/RDV/tarifs), réponds brièvement puis recentre gentiment sur PlombiPro.
+- Ne donne jamais de vrai numéro de téléphone ou email, précise que c'est une démo si on le demande.`;
+
+let conversationHistory = [];
+
+function addMessage(text, sender){
+  const div = document.createElement('div');
+  div.className = 'msg ' + sender;
+  div.textContent = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function showTyping(){
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function removeTyping(){
+  const t = document.getElementById('typingIndicator');
+  if(t) t.remove();
+}
+
+function renderReplies(options){
+  quickReplies.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'qr-btn';
+    btn.textContent = opt;
+    btn.onclick = () => handleUserMessage(opt);
+    quickReplies.appendChild(btn);
+  });
+}
+
+async function callClaude(userText){
+  conversationHistory.push({ role: "user", content: userText });
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 300,
+      system: SYSTEM_PROMPT,
+      messages: conversationHistory
+    })
+  });
+
+  if(!response.ok){
+    throw new Error("Erreur API: " + response.status);
+  }
+
+  const data = await response.json();
+  const textBlock = data.content.find(b => b.type === "text");
+  const reply = textBlock ? textBlock.text : "Désolé, je n'ai pas pu générer de réponse.";
+
+  conversationHistory.push({ role: "assistant", content: reply });
+  return reply;
+}
+
+async function handleUserMessage(text){
+  if(isBusy) return;
+  isBusy = true;
+  addMessage(text, 'user');
+  quickReplies.innerHTML = '';
+  showTyping();
+
+  try{
+    const reply = await callClaude(text);
+    removeTyping();
+    addMessage(reply, 'bot');
+    renderReplies(["Prendre RDV", "Voir les tarifs", "J'ai une urgence"]);
+  }catch(err){
+    removeTyping();
+    addMessage("Petit souci de connexion avec l'assistant. Réessaie dans quelques secondes 🙏", 'bot');
+    renderReplies(["Réessayer"]);
+  }
+  isBusy = false;
+}
+
+launcher.addEventListener('click', () => {
+  chat.classList.add('open');
+  if(!opened){
+    opened = true;
+    const greeting = "Bonjour 👋 Je suis l'assistant de PlombiPro. Je peux répondre à tes questions ou t'aider à prendre RDV. Qu'est-ce qui t'amène ?";
+    addMessage(greeting, 'bot');
+    conversationHistory.push({ role: "assistant", content: greeting });
+    renderReplies(["J'ai une urgence", "Prendre RDV", "Voir les tarifs", "Zone d'intervention"]);
+  }
+});
+closeBtn.addEventListener('click', () => chat.classList.remove('open'));
+
+function sendFreeText(){
+  const val = chatInput.value.trim();
+  if(!val) return;
+  chatInput.value = '';
+  handleUserMessage(val);
+}
+sendBtn.addEventListener('click', sendFreeText);
+chatInput.addEventListener('keydown', e => { if(e.key === 'Enter') sendFreeText(); });
+</script>
+
+</body>
+</html>

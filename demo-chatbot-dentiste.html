@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabinet Sourire — Démo chatbot IA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+  :root{--ink:#1d2b3a;--paper:#f0f6fa;--blue:#2f7fb8;--blue-dark:#1f5c87;--mint:#5fc7ac;--line:#d7e4ec;--white:#fff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);}
+  .site{min-height:100vh;padding-top:38px;}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:26px 6vw;border-bottom:1px solid var(--line);}
+  .nav-brand{font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;}
+  .nav-brand::before{content:"🦷";font-size:18px;}
+  .nav-links{display:flex;gap:32px;font-size:13.5px;color:#4a5a68;}
+  .hero{padding:100px 6vw 60px;max-width:720px;}
+  .eyebrow{font-size:12.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:20px;}
+  h1{font-family:'Poppins',sans-serif;font-weight:700;font-size:clamp(32px,4.6vw,48px);line-height:1.15;margin:0 0 22px;color:var(--blue-dark);}
+  .hero p{font-size:16.5px;line-height:1.7;color:#3d4a55;max-width:520px;}
+  .hero-note{margin-top:34px;font-size:13px;color:#6b7d89;display:flex;align-items:center;gap:10px;}
+  .demo-banner{position:fixed;top:0;left:0;right:0;background:var(--blue-dark);color:var(--paper);text-align:center;font-size:12.5px;padding:9px 12px;z-index:50;}
+  .demo-banner b{color:var(--mint);}
+  .launcher{position:fixed;bottom:28px;right:28px;width:60px;height:60px;border-radius:16px;background:var(--blue);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(47,127,184,0.35);z-index:40;transition:transform .2s ease;}
+  .launcher:hover{transform:translateY(-2px);}
+  .launcher svg{width:25px;height:25px;}
+  .pulse{position:absolute;top:-4px;right:-4px;width:13px;height:13px;background:var(--mint);border-radius:50%;border:2px solid var(--paper);}
+  .chat{position:fixed;bottom:28px;right:28px;width:370px;height:520px;background:var(--white);border-radius:20px;box-shadow:0 24px 60px rgba(31,92,135,0.28);display:flex;flex-direction:column;overflow:hidden;z-index:41;opacity:0;transform:translateY(16px) scale(0.98);pointer-events:none;transition:opacity .25s ease, transform .25s ease;}
+  .chat.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+  .chat-head{background:var(--blue-dark);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px;}
+  .chat-avatar{width:38px;height:38px;border-radius:10px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:700;font-size:14px;}
+  .chat-head-text b{font-family:'Poppins',sans-serif;font-size:14.5px;display:block;}
+  .chat-head-text span{font-size:11.5px;color:#bfe0f0;display:flex;align-items:center;gap:5px;}
+  .dot-live{width:6px;height:6px;background:#6adf9a;border-radius:50%;display:inline-block;}
+  .chat-close{margin-left:auto;background:none;border:none;color:#bfe0f0;cursor:pointer;font-size:18px;padding:4px;}
+  .chat-body{flex:1;padding:18px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:#f6fafc;}
+  .msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;animation:rise .25s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .msg.bot{background:var(--white);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px;}
+  .msg.user{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+  .typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:14px;border-bottom-left-radius:4px;}
+  .typing span{width:6px;height:6px;background:#9fb7c4;border-radius:50%;animation:bounce 1.1s infinite ease-in-out;}
+  .typing span:nth-child(2){animation-delay:.15s;} .typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-4px);}}
+  .quick-replies{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px;background:#f6fafc;}
+  .qr-btn{background:var(--white);border:1px solid var(--blue);color:var(--blue-dark);font-size:12.5px;font-weight:500;padding:8px 12px;border-radius:20px;cursor:pointer;transition:background .15s ease,color .15s ease;}
+  .qr-btn:hover{background:var(--blue);color:#fff;}
+  .chat-input{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);background:var(--white);}
+  .chat-input input{flex:1;border:1px solid var(--line);border-radius:20px;padding:10px 14px;font-size:13.5px;font-family:inherit;outline:none;}
+  .chat-input input:focus{border-color:var(--blue);}
+  .send-btn{width:36px;height:36px;border-radius:50%;background:var(--blue);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .send-btn svg{width:16px;height:16px;}
+  @media (max-width:480px){.chat{width:92vw;right:4vw;height:70vh;} .launcher{right:20px;bottom:20px;}}
+</style>
+</head>
+<body>
+<div class="demo-banner">Démo — chatbot IA pour <b>Cabinet Sourire</b> (exemple de cabinet dentaire) · clique la bulle en bas à droite</div>
+<div class="site">
+  <div class="nav">
+    <div class="nav-brand">Cabinet Sourire</div>
+    <div class="nav-links"><span>Soins</span><span>Équipe</span><span>Tarifs</span><span>Contact</span></div>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Chirurgien-dentiste — soins & esthétique dentaire</div>
+    <h1>Prendre soin de votre sourire,<br>en toute sérénité.</h1>
+    <p>Cabinet dentaire moderne proposant soins conservateurs, orthodontie et esthétique dentaire. Prise en charge rapide, équipe à l'écoute, technologies récentes.</p>
+    <div class="hero-note">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#6b7d89" stroke-width="1.3"/><path d="M8 4.5V8L10.3 9.3" stroke="#6b7d89" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Assistant en ligne — répond en quelques secondes
+    </div>
+  </div>
+</div>
+<button class="launcher" id="launcher" aria-label="Ouvrir le chat">
+  <div class="pulse"></div>
+  <svg viewBox="0 0 24 24" fill="none"><path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8c-1.1 0-2.1-.2-3-.6L4 20l1.1-4.2C4.4 14.6 4 13.4 4 12Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</button>
+<div class="chat" id="chat">
+  <div class="chat-head">
+    <div class="chat-avatar">CS</div>
+    <div class="chat-head-text"><b>Assistant Sourire</b><span><span class="dot-live"></span> En ligne</span></div>
+    <button class="chat-close" id="closeBtn">✕</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="quick-replies" id="quickReplies"></div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Écris ta question...">
+    <button class="send-btn" id="sendBtn"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M14 6l6 6-6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+<script>
+const chat=document.getElementById('chat'),launcher=document.getElementById('launcher'),closeBtn=document.getElementById('closeBtn'),chatBody=document.getElementById('chatBody'),quickReplies=document.getElementById('quickReplies'),chatInput=document.getElementById('chatInput'),sendBtn=document.getElementById('sendBtn');
+let opened=false;
+const script={
+  start:{bot:"Bonjour 👋 Je suis l'assistant du Cabinet Sourire. Je peux répondre à vos questions ou vous aider à prendre RDV. Qu'est-ce qui vous amène ?",replies:["J'ai une douleur","Détartrage / contrôle","Esthétique dentaire","Prendre RDV"]},
+  "J'ai une douleur":{bot:"Je comprends, une douleur dentaire doit être traitée rapidement. Nous réservons des créneaux d'urgence chaque jour. Pouvez-vous venir aujourd'hui ou demain matin ?",replies:["Aujourd'hui","Demain matin"]},
+  "Aujourd'hui":{bot:"Très bien, je transmets votre demande — le cabinet vous rappelle dans les prochaines minutes pour caler un créneau d'urgence dans la journée.",replies:["Merci","Retour au menu"]},
+  "Détartrage / contrôle":{bot:"Un contrôle de routine avec détartrage est recommandé tous les 6 à 12 mois. Souhaitez-vous planifier ce rendez-vous ?",replies:["Prendre RDV","Retour au menu"]},
+  "Esthétique dentaire":{bot:"Nous proposons blanchiment, facettes et orthodontie invisible. Une première consultation permet d'évaluer ce qui convient le mieux à votre sourire.",replies:["Prendre RDV","Retour au menu"]},
+  "Prendre RDV":{bot:"Le cabinet reçoit du lundi au vendredi, 8h30-18h30. J'ai un créneau demain à 9h ou jeudi à 14h30 — lequel préférez-vous ?",replies:["Demain 9h","Jeudi 14h30"]},
+  "Demain 9h":{bot:"C'est noté ✅ Rendez-vous confirmé demain à 9h. Vous recevrez un rappel par SMS la veille. Autre chose ?",replies:["Non merci","Esthétique dentaire"]},
+  fallback:{bot:"Je transmets votre question à l'équipe du cabinet qui pourra vous répondre précisément. Puis-je vous orienter sur un point en particulier ?",replies:["Prendre RDV","J'ai une douleur","Esthétique dentaire"]}
+};
+function addMessage(t,s){const d=document.createElement('div');d.className='msg '+s;d.textContent=t;chatBody.appendChild(d);chatBody.scrollTop=chatBody.scrollHeight;}
+function showTyping(){const d=document.createElement('div');d.className='typing';d.id='typingIndicator';d.innerHTML='<span></span><span></span><span></span>';chatBody.appendChild(d);chatBody.scrollTop=chatBody.scrollHeight;}
+function removeTyping(){const t=document.getElementById('typingIndicator');if(t)t.remove();}
+function renderReplies(o){quickReplies.innerHTML='';o.forEach(opt=>{const b=document.createElement('button');b.className='qr-btn';b.textContent=opt;b.onclick=()=>handleUserChoice(opt);quickReplies.appendChild(b);});}
+function botRespond(k){const n=script[k]||script.fallback;showTyping();setTimeout(()=>{removeTyping();addMessage(n.bot,'bot');renderReplies(n.replies||["Retour au menu"]);},700+Math.random()*400);}
+function handleUserChoice(t){addMessage(t,'user');quickReplies.innerHTML='';if(t==="Retour au menu"){botRespond('start');return;}botRespond(t);}
+launcher.addEventListener('click',()=>{chat.classList.add('open');if(!opened){opened=true;botRespond('start');}});
+closeBtn.addEventListener('click',()=>chat.classList.remove('open'));
+function sendFreeText(){const v=chatInput.value.trim();if(!v)return;addMessage(v,'user');chatInput.value='';quickReplies.innerHTML='';botRespond('fallback');}
+sendBtn.addEventListener('click',sendFreeText);
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter')sendFreeText();});
+</script>
+</body>
+</html>

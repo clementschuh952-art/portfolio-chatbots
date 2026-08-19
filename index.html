@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démos Chatbot IA — Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap');
+  :root{--ink:#171a1c;--paper:#f5f4f0;--accent:#2f6b4f;--line:#dedad0;--white:#fff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);}
+  header{padding:70px 6vw 40px;max-width:820px;}
+  .eyebrow{font-size:12.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+  h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.15;margin:0 0 18px;}
+  header p{font-size:16px;line-height:1.65;color:#464646;max-width:600px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;padding:20px 6vw 80px;max-width:1200px;}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:26px;text-decoration:none;color:var(--ink);transition:transform .15s ease, box-shadow .15s ease;display:flex;flex-direction:column;gap:10px;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,0.08);}
+  .swatch{width:36px;height:36px;border-radius:9px;margin-bottom:6px;}
+  .card h3{font-family:'Space Grotesk',sans-serif;font-size:18px;margin:0;}
+  .card span{font-size:13px;color:#6b6b6b;}
+  .card .tag{margin-top:auto;font-size:12px;color:var(--accent);font-weight:600;}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Portfolio — chatbots IA sur mesure</div>
+  <h1>Un chatbot pensé pour chaque métier.</h1>
+  <p>Voici quelques exemples de chatbots que je peux créer et intégrer sur votre site : design adapté à votre identité, contenu personnalisé à votre activité, prise de RDV intégrée. Cliquez sur une carte pour tester en direct.</p>
+</header>
+<div class="grid">
+  <a class="card" href="demo-chatbot-artisan.html">
+    <div class="swatch" style="background:#1f6f5c;"></div>
+    <h3>PlombiPro</h3>
+    <span>Artisan plombier</span>
+    <div class="tag">Voir la démo →</div>
+  </a>
+  <a class="card" href="demo-chatbot-paysagiste.html">
+    <div class="swatch" style="background:#3d6b45;"></div>
+    <h3>VertÉden</h3>
+    <span>Paysagiste</span>
+    <div class="tag">Voir la démo →</div>
+  </a>
+  <a class="card" href="demo-chatbot-avocat.html">
+    <div class="swatch" style="background:#152238;"></div>
+    <h3>Cabinet Meridian</h3>
+    <span>Avocats</span>
+    <div class="tag">Voir la démo →</div>
+  </a>
+  <a class="card" href="demo-chatbot-immobilier.html">
+    <div class="swatch" style="background:#1a1a1a;"></div>
+    <h3>Clef & Cie</h3>
+    <span>Agence immobilière</span>
+    <div class="tag">Voir la démo →</div>
+  </a>
+  <a class="card" href="demo-chatbot-dentiste.html">
+    <div class="swatch" style="background:#2f7fb8;"></div>
+    <h3>Cabinet Sourire</h3>
+    <span>Cabinet dentaire</span>
+    <div class="tag">Voir la démo →</div>
+  </a>
+  <a class="card" href="demo-chatbot-restaurant.html">
+    <div class="swatch" style="background:#a8482f;"></div>
+    <h3>Le Basilic</h3>
+    <span>Restaurant</span>
+    <div class="tag">Voir la démo →</div>
+  </a>
+</div>
+</body>
+</html>
